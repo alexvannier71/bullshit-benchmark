@@ -15,7 +15,7 @@ const SCALE = 2;
 const ROW_HEIGHT = 40;
 const MAX_EDGE = 32760;
 const MAX_PIXELS = 64 * 1024 * 1024;
-const mascotURL = new URL('../../docs/images/bsbench.png', import.meta.url).href;
+const mascotURL = new URL('../../selea/assets/logos/logo-selea-light.svg', import.meta.url).href;
 const images = new Map();
 const CHART_TITLES = { timeline: 'Timeline', labs: 'Lab trends', reasoning: 'Reasoning', size: 'Model size' };
 
@@ -428,7 +428,8 @@ function drawHeader(ctx, { width, height, version, domain, mascot }) {
   rectangle(ctx, 0, 0, width, 96, PALETTE.forest);
   if (mascot) drawImageContained(ctx, mascot, pad, 20, 83, 66);
   else text(ctx, 'B!', pad + 41, 52, { size: 42, weight: 850, color: '#FAF7F2', align: 'center' });
-  text(ctx, 'BullshitBench', pad + 100, 53, { size: 34, weight: 500, family: '"Fahkwang", Georgia, serif', spacing: '-0.51px', color: '#FAF7F2' });
+  text(ctx, 'BullshitBench by Peter Gostev · MIT licence · Selea edition', pad + 100, 74, { size: 12, weight: 500, color: '#E3DFD8' });
+  text(ctx, 'BullshitBench', pad + 100, 44, { size: 34, weight: 500, family: '"Fahkwang", Georgia, serif', spacing: '-0.51px', color: '#FAF7F2' });
   const suite = version === 'v1' ? 'V1' : 'V2';
   const scope = domain && domain !== 'all' ? String(domain) : 'All domains';
   const scopeMax = width - (pad + 480) - pad - 61;

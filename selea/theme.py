@@ -22,6 +22,7 @@ SOURCE = ROOT / "viewer" / "next"
 TARGET = ROOT / "viewer" / "selea"
 SOURCE_HTML = ROOT / "viewer" / "index.next.html"
 TARGET_HTML = ROOT / "viewer" / "index.selea.html"
+ORIGINAL_HTML = ROOT / "viewer" / "index.original.html"
 ROOT_HTML = ROOT / "index.html"
 UPSTREAM = "https://github.com/petergpt/bullshit-benchmark"
 
@@ -116,6 +117,30 @@ def recolour(text: str) -> str:
     return text
 
 
+# Retouches de code appliquées avant la conversion des couleurs. Chaque motif
+# doit exister tel quel dans viewer/next : sinon le script s'arrête.
+PATCHES = {
+    "capture.mjs": [
+        # Export PNG : logo Selea à la place de la mascotte.
+        ("new URL('../../docs/images/bsbench.png', import.meta.url)",
+         "new URL('../../selea/assets/logos/logo-selea-light.svg', import.meta.url)"),
+        # Titre remonté, mention de la source dessous.
+        ("text(ctx, 'BullshitBench', pad + 100, 53, { size: 34,",
+         "text(ctx, 'BullshitBench by Peter Gostev · MIT licence · Selea edition', pad + 100, 74, "
+         "{ size: 12, weight: 500, color: '#E3DFD8' });\n  "
+         "text(ctx, 'BullshitBench', pad + 100, 44, { size: 34,"),
+    ],
+}
+
+
+def patch(name: str, text: str) -> str:
+    for old, new in PATCHES.get(name, []):
+        if old not in text:
+            sys.exit(f"Motif introuvable dans viewer/next/{name} (le dépôt d'origine a changé) :\n{old}")
+        text = text.replace(old, new, 1)
+    return text
+
+
 def build_viewer() -> None:
     if TARGET.exists():
         shutil.rmtree(TARGET)
@@ -123,7 +148,7 @@ def build_viewer() -> None:
     for path in TARGET.rglob("*"):
         # brands.mjs porte les couleurs propres à chaque laboratoire : intactes.
         if path.suffix in {".css", ".mjs"} and path.name != "brands.mjs":
-            path.write_text(recolour(path.read_text(encoding="utf-8")), encoding="utf-8")
+            path.write_text(recolour(patch(path.name, path.read_text(encoding="utf-8"))), encoding="utf-8")
     (TARGET / "README.md").write_text(
         "Fichiers générés par `selea/theme.py` à partir de `viewer/next/`.\n"
         "Ne pas les modifier à la main : modifier le script ou `selea/selea.css`, puis relancer.\n",
@@ -161,11 +186,36 @@ def build_html() -> None:
     for marker in ("./selea/app.css", "../selea/selea.css", "./selea/app.mjs", "brand-selea", UPSTREAM):
         if marker not in html:
             sys.exit(f"Remplacement manqué dans index.selea.html : {marker}")
+    html = add_switch(html, "./index.original.html", "Original theme",
+                      "Afficher la charte d'origine de BullshitBench", "#FAF7F2", "#FAF7F255")
     TARGET_HTML.write_text(html, encoding="utf-8")
+
+    # Charte d'origine : même page, bouton de retour vers la charte Selea.
+    original = SOURCE_HTML.read_text(encoding="utf-8")
+    original = replace_once(original, 'href="./index.next.html"', 'href="./index.original.html"')
+    original = add_switch(original, "./index.selea.html", "Selea theme",
+                          "Afficher la charte Selea", "#F7FBF9", "#F7FBF955")
+    ORIGINAL_HTML.write_text(original, encoding="utf-8")
 
     root = ROOT_HTML.read_text(encoding="utf-8")
     root = root.replace("viewer/index.next.html", "viewer/index.selea.html")
     ROOT_HTML.write_text(root, encoding="utf-8")
+
+
+def add_switch(html: str, target: str, label: str, title: str, colour: str, border: str) -> str:
+    """Bouton de bascule entre les deux chartes, avant la mention de droite.
+
+    Il reporte les paramètres de l'adresse (filtres, vue, modèles comparés),
+    pour que la bascule montre exactement le même écran.
+    """
+    style = ("<style>.theme-switch{flex:none;margin-left:auto;padding:5px 10px;border-radius:3px;"
+             f"border:1px solid {border};color:{colour};font-size:11px;font-weight:650;white-space:nowrap}}"
+             ".theme-switch:hover{background:#FFFFFF1F}.theme-switch+.brand-credit{margin-left:12px}</style>")
+    html = replace_once(html, "</head>", f"  {style}\n</head>")
+    button = (f'<a class="theme-switch" href="{target}" title="{title}" '
+              "onclick=\"this.href=this.getAttribute('href').split('?')[0]+location.search+location.hash\">"
+              f"{label}</a>")
+    return replace_once(html, '<div class="brand-credit">', button + '<div class="brand-credit">')
 
 
 def report() -> None:

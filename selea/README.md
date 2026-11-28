@@ -11,8 +11,15 @@ Le code d'origine (`viewer/next/`, `viewer/index.next.html`) n'est jamais modifi
 | `viewer/selea/` | Copie du tableau de bord, couleurs et polices converties |
 | `viewer/index.selea.html` | Page d'entrée Selea (logo, mention de la source) |
 | `index.html` | Redirection vers la page Selea |
+| `viewer/index.original.html` | Charte d'origine, avec un bouton de retour vers la charte Selea |
 
 Sources propres à Selea : `selea/theme.py` (correspondance des couleurs), `selea/selea.css` (polices, logo, mention), `selea/assets/` (polices Fahkwang et IBM Plex Sans sous licence OFL, logos, favicon, repris de `selea-site`).
+
+## Bascule entre les chartes
+
+Le bouton « Original theme » du bandeau ouvre la même vue dans la charte d'origine, filtres compris ; « Selea theme » ramène à la charte Selea.
+
+L'export PNG de la version Selea porte le logo Selea et la mention « BullshitBench by Peter Gostev · MIT licence · Selea edition ».
 
 ## Correspondance des couleurs
 

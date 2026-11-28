@@ -13,6 +13,7 @@
   <link rel="icon" href="../selea/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./selea/app.css">
   <link rel="stylesheet" href="../selea/selea.css">
+  <style>.theme-switch{flex:none;margin-left:auto;padding:5px 10px;border-radius:3px;border:1px solid #FAF7F255;color:#FAF7F2;font-size:11px;font-weight:650;white-space:nowrap}.theme-switch:hover{background:#FFFFFF1F}.theme-switch+.brand-credit{margin-left:12px}</style>
 </head>
 <body>
   <div class="workspace">
@@ -29,7 +30,7 @@
           <button data-chart="size" class="nav-item">Size</button>
           <button data-view="responses" class="nav-item">Responses</button>
         </nav>
-        <div class="brand-credit"><a href="https://github.com/petergpt/bullshit-benchmark" target="_blank" rel="noopener">BullshitBench by Peter Gostev ↗</a><span>MIT licence · Selea edition</span></div>
+        <a class="theme-switch" href="./index.original.html" title="Afficher la charte d'origine de BullshitBench" onclick="this.href=this.getAttribute('href').split('?')[0]+location.search+location.hash">Original theme</a><div class="brand-credit"><a href="https://github.com/petergpt/bullshit-benchmark" target="_blank" rel="noopener">BullshitBench by Peter Gostev ↗</a><span>MIT licence · Selea edition</span></div>
         <button id="pngButton" class="header-icon png-button" aria-label="Save chart as PNG" title="Save visible rows as PNG"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h6l1 3h3v10H3V7h3z"/><circle cx="10" cy="12" r="3"/></svg><span>PNG</span></button>
       </header>
       <section class="toolbar" aria-label="Data filters">
